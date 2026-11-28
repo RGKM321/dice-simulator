@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Probability Simulator</title>
+
+    <style>
+        body {
+            font-family: sans-serif;
+            background: #505050;
+            margin: 0;
+            padding: 30px 15px;
+            color: #808080;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: #303030;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px #00000015;
+        }
+
+        h1 {
+            text-align: center;
+            color: #0080f0;
+        }
+
+        label {
+            display: block;
+            margin-top: 20px;
+            font-weight: bold;
+        }
+
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            padding: 12px;
+            margin-top: 8px;
+            border: 1px solid #808080;
+            border-radius: 7px;
+            font-size: 16px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 25px;
+            padding: 14px;
+            background: #0080f0;
+            color: #303030;
+            border: none;
+            border-radius: 7px;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #0030f0;
+        }
+
+        .result {
+            margin-top: 30px;
+            padding: 20px;
+            background: #ffffff;
+            border-radius: 10px;
+        }
+
+        .error {
+            color: #f00000;
+            margin-top: 20px;
+        }
+
+        .bar-row {
+            margin: 15px 0;
+        }
+
+        .bar-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+        }
+
+        .bar-bg {
+            background: #303030;
+            height: 16px;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .bar {
+            background: #0080f0;
+            height: 100%;
+        }
+
+        .highlight {
+            color: #0080f0;
+            font-size: 24px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>Probability Simulator</h1>
+    <p style="text-align:center;">
+        サイコロの確率シミュレーター
+    </p>
+
+    <form method="POST">
+
+        <label>試行回数</label>
+        <input
+            type="number"
+            name="trials"
+            min="1"
+            max="1000000"
+            value="10000"
+            required
+        >
+
+        <label>調べたい目</label>
+        <select name="target">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5</option>
+            <option value="6" selected>6</option>
+        </select>
+
+        <button type="submit">シミュレーション実行</button>
+
+    </form>
+
+    {% if result %}
+
+        {% if result.error %}
+            <p class="error">{{ result.error }}</p>
+
+        {% else %}
+
+        <div class="result">
+
+            <h2>シミュレーション結果</h2>
+
+            <p>試行回数：{{ result.trials }}回</p>
+            <p>対象の目：{{ result.target }}</p>
+            <p>出現回数：{{ result.count }}回</p>
+
+            <p>実測確率</p>
+            <div class="highlight">
+                {{ "%.3f"|format(result.actual) }}%
+            </div>
+
+            <p>
+                理論確率：
+                {{ "%.3f"|format(result.theoretical) }}%
+            </p>
+
+            <hr>
+
+            <h3>各目の出現回数</h3>
+
+            {% for count in result.counts %}
+            <div class="bar-row">
+                <div class="bar-label">
+                    <span>{{ loop.index }}の目</span>
+                    <span>{{ count }}回</span>
+                </div>
+
+                <div class="bar-bg">
+                    <div class="bar"
+                         style="width: {{ count / result.trials * 100 }}%">
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+    {% endif %}
+
+</div>
+</body>
+</html>
